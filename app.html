@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Investment Growth Simulator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #e8edf2;
+            color: #193652;
+        }
+
+        .calculator {
+            background-color: white;
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 30px;
+            border-radius: 8px;
+        }
+
+        label, input {
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        input {
+            width: 95%;
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        button {
+            background-color: #193652;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            cursor: pointer;
+        }
+
+        #results {
+            background-color: #e8edf2;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .bar {
+            display: flex;
+            height: 24px;
+            margin-bottom: 18px;
+        }
+
+        .contribution {
+            background-color: #244e73;
+        }
+
+        .gain {
+            background-color: #40966c;
+        }
+
+        .loss {
+            background-color: #b34b4b;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <a href="scratch.html">Back to Investing Page</a>
+        <h1>Investment Growth Simulator</h1>
+        <p>Visualize the long-term power of contributions and compound growth.</p>
+
+        <form onsubmit="calculate(); return false;">
+            <label for="initial">Starting Investment ($)</label>
+            <input type="number" id="initial" value="1000" min="0" required>
+
+            <label for="monthly">Monthly Contribution ($)</label>
+            <input type="number" id="monthly" value="200" min="0" required>
+
+            <label for="rate">Assumed Annual Return (%)</label>
+            <input type="number" id="rate" value="7" min="-99" max="100" step="0.1" required>
+
+            <label for="years">Number of Years</label>
+            <input type="number" id="years" value="30" min="1" max="60" required>
+
+            <button type="submit">Calculate Growth</button>
+        </form>
+
+        <div id="results">
+            <h2>Investment Results</h2>
+            <p id="balance"></p>
+            <p id="contributions"></p>
+            <p id="growth"></p>
+        </div>
+
+        <h2>Growth Over Time</h2>
+        <p>
+            <span style="color: #244e73;">&#9632; Contributions</span>
+            <span style="color: #40966c;">&#9632; Investment gains</span>
+            <span style="color: #b34b4b;">&#9632; Investment losses</span>
+        </p>
+
+        <div id="chart"></div>
+
+        <p><small>Hypothetical results with monthly compounding and end-of-month contributions. Returns are not guaranteed.</small></p>
+    </div>
+
+    <script>
+        function money(amount) {
+            return amount.toLocaleString("en-US", {
+                style: "currency",
+                currency: "USD"
+            });
+        }
+
+        function calculate() {
+            let initial = Number(document.getElementById("initial").value);
+            let monthly = Number(document.getElementById("monthly").value);
+            let rate = Number(document.getElementById("rate").value) / 100 / 12;
+            let years = Number(document.getElementById("years").value);
+
+            let balance = initial;
+            let contributions = initial;
+            let history = [];
+
+            for (let year = 1; year <= years; year++) {
+                for (let month = 1; month <= 12; month++) {
+                    balance = balance * (1 + rate) + monthly;
+                    contributions += monthly;
+                }
+
+                if (year % 5 === 0 || year === years) {
+                    history.push({
+                        year: year,
+                        balance: balance,
+                        contributions: contributions
+                    });
+                }
+            }
+
+            document.getElementById("balance").innerText =
+                "Future Balance: " + money(balance);
+
+            document.getElementById("contributions").innerText =
+                "Total Contributions: " + money(contributions);
+
+            document.getElementById("growth").innerText =
+                "Investment Growth: " + money(balance - contributions);
+
+            let maximum = Math.max(balance, contributions, 1);
+            let chart = "";
+
+            for (let item of history) {
+                let gains = item.balance - item.contributions;
+
+                chart += "<p>Year " + item.year +
+                    " — " + money(item.balance) + "</p>";
+
+                chart += '<div class="bar">';
+
+                if (gains >= 0) {
+                    chart += '<div class="contribution" style="width:' +
+                        item.contributions / maximum * 100 + '%"></div>';
+
+                    chart += '<div class="gain" style="width:' +
+                        gains / maximum * 100 + '%"></div>';
+                } else {
+                    chart += '<div class="contribution" style="width:' +
+                        item.balance / maximum * 100 + '%"></div>';
+
+                    chart += '<div class="loss" style="width:' +
+                        Math.abs(gains) / maximum * 100 + '%"></div>';
+                }
+
+                chart += "</div>";
+            }
+
+            document.getElementById("chart").innerHTML = chart;
+        }
+
+        calculate();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,34 @@
+body {
+    background-color: #e8edf2;
+    font-family: Arial, sans-serif;
+    color: #263746;
+    margin: 0;
+}
+
+.header {
+    position: relative;
+    background-color: #193652;
+    color: white;
+    text-align: center;
+    padding: 30px;
+}
+
+.header a {
+    color: white;
+}
+
+.content {
+    position: relative;
+    background-color: white;
+    max-width: 850px;
+    margin: 25px auto;
+    padding: 25px;
+}
+
+h2 {
+    color: #193652;
+}
+
+img {
+    max-width: 100%;
+}
